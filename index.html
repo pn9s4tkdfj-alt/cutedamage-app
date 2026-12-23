@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Запись — Лиза Бейбикошка</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #fff5f9;
+      --card: #ffffff;
+      --text: #3a1f2d;
+      --muted: #8c6377;
+      --accent: #e56b9c;
+      --accent-soft: #ffe3ef;
+      --border: #f5cfe0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
+    h1 { margin: 0 0 4px; font-size: 21px; }
+    p.sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    h2 { margin: 0 0 10px; font-size: 15px; }
+    .service { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 7px; cursor: pointer; font-size: 14px; }
+    .service.active { background: var(--accent-soft); border-color: var(--accent); }
+    .row { display: flex; gap: 10px; }
+    input, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; color: var(--text); background: #fffdfd; }
+    .total { display: flex; justify-content: space-between; font-weight: 700; font-size: 17px; margin: 4px 0 12px; }
+    button { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Лиза Бейбикошка</h1>
+    <p class="sub">Барнаул • Базовые украшения входят в стоимость • Предоплата 500 ₽ после одобрения</p>
+  </div>
+
+  <div class="card">
+    <h2>1. Выбери прокол или даунсайз</h2>
+    <div id="services"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Дата, время и комментарий</h2>
+    <div class="row" style="margin-bottom: 10px;">
+      <input type="date" id="date" />
+      <input type="time" id="time" value="14:00" />
+    </div>
+    <input type="text" id="name" placeholder="Твоё имя" style="margin-bottom: 10px;" />
+    <textarea id="comment" rows="2" placeholder="Анатомия, вопросы или пожелания..."></textarea>
+  </div>
+
+  <div class="card">
+    <div class="total"><span>Итого:</span><span id="total">0 ₽</span></div>
+    <button id="submitBtn" type="button">Отправить заявку</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) tg.expand();
+
+    const SERVICES = [
+      { title: "Мочка", price: 1800 },
+      { title: "Две мочки", price: 2300 },
+      { title: "Хеликс", price: 2000 },
+      { title: "Флэт", price: 2000 },
+      { title: "Трагус", price: 2000 },
+      { title: "Конч", price: 2300 },
+      { title: "Рук", price: 2600 },
+      { title: "Индастриал", price: 2900 },
+      { title: "Бровь", price: 2600 },
+      { title: "Бридж", price: 2700 },
+      { title: "Антибровь", price: 3500 },
+      { title: "Нострил", price: 2400 },
+      { title: "Септум", price: 2500 },
+      { title: "Лабрет", price: 2400 },
+      { title: "Змеиный укус", price: 3400 },
+      { title: "Укус ангела", price: 3400 },
+      { title: "Георгины", price: 3400 },
+      { title: "Язык", price: 2700 },
+      { title: "Соски", price: 4000 },
+      { title: "Пупок", price: 2400 },
+      { title: "Даунсайз", price: 500 }
+    ];
+
+    const selected = new Set();
+    const listEl = document.getElementById("services");
+    const totalEl = document.getElementById("total");
+
+    function render() {
+      listEl.innerHTML = "";
+      let sum = 0;
+      SERVICES.forEach((s, i) => {
+        const active = selected.has(i);
+        if (active) sum += s.price;
+        const div = document.createElement("div");
+        div.className = "service" + (active ? " active" : "");
+        div.innerHTML = `<span>${s.title}</span><strong>${s.price} ₽</strong>`;
+        div.onclick = () => {
+          active ? selected.delete(i) : selected.add(i);
+          render();
+        };
+        listEl.appendChild(div);
+      });
+      totalEl.textContent = `${sum} ₽`;
+    }
+    render();
+
+    document.getElementById("submitBtn").onclick = () => {
+      const services = [...selected].map(i => SERVICES[i].title);
+      const total = [...selected].reduce((acc, i) => acc + SERVICES[i].price, 0);
+      const date = document.getElementById("date").value;
+      const time = document.getElementById("time").value;
+      if (!services.length || !date || !time) {
+        alert("Выбери хотя бы одну позицию, дату и время.");
+        return;
+      }
+      const payload = {
+        services,
+        date,
+        time,
+        total,
+        name: document.getElementById("name").value.trim(),
+        comment: document.getElementById("comment").value.trim()
+      };
+      if (tg) {
+        tg.sendData(JSON.stringify(payload));
+      } else {
+        alert("Открой форму внутри Telegram Mini App.");
+      }
+    };
+  </script>
+</body>
+</html>
