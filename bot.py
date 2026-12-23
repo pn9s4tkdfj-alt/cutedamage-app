@@ -1,3 +1,6 @@
+import re
+from datetime import datetime
+from aiohttp import web
 import asyncio
 import json
 import logging
@@ -17,7 +20,8 @@ BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
 WEBAPP_URL = os.getenv("WEBAPP_URL", "")
 PAYMENT_DETAILS = os.getenv("PAYMENT_DETAILS", "Уточните реквизиты у Лизы")
-
+CHANNEL_ID = os.getenv("CHANNEL_ID", "")  # @username канала или -100...
+SLOTS_CACHE = []
 if not BOT_TOKEN or not ADMIN_ID or not WEBAPP_URL:
     raise RuntimeError(
         "Пожалуйста, задай переменные окружения BOT_TOKEN, ADMIN_ID и WEBAPP_URL!"
@@ -207,8 +211,90 @@ async def handle_payment_confirmed(callback: types.CallbackQuery):
 
 
 async def main():
+    async def main():
+    await start_web_server()
+    asyncio.create_task(slots_sync_loop())
     await dp.start_polling(bot)
 
 
+if __name__ == "__main__":
+    asyncio.run(main())
+    await dp.start_polling(bot)
+
+def parse_slots_from_message(msg: types.Message) -> list[dict]:
+    text = msg.text or msg.caption or ""
+    entities = msg.entities or msg.caption_entities or []
+
+    striked_ranges = [
+        (e.offset, e.offset + e.length)
+        for e in entities
+        if e.type == "strikethrough"
+    ]
+
+    def is_striked(char_start: int, char_end: int) -> bool:
+        u_start = len(text[:char_start].encode("utf-16-le")) // 2
+        u_end = len(text[:char_end].encode("utf-16-le")) // 2
+        return any(s <= u_start and u_end <= e for s, e in striked_ranges)
+
+    now = datetime.now()
+    slots = []
+    date_pattern = re.compile(r"(\d{1,2})\.(\d{1,2})\s*[—–-]\s*")
+    time_pattern = re.compile(r"\b(\d{1,2}:\d{2})\b")
+
+    matches = list(date_pattern.finditer(text))
+    for i, m in enumerate(matches):
+        day, month = int(m.group(1)), int(m.group(2))
+        year = now.year + 1 if (month < now.month and now.month >= 11) else now.year
+        date_str = f"{year}-{month:02d}-{day:02d}"
+
+        block_start = m.end()
+        block_end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        block_text = text[block_start:block_end]
+
+        free_times = [
+            tm.group(1)
+            for tm in time_pattern.finditer(block_text)
+            if not is_striked(block_start + tm.start(), block_start + tm.end())
+        ]
+        if free_times:
+            slots.append({"date": date_str, "label": f"{day:02d}.{month:02d}", "times": free_times})
+    return slots
+
+
+async def sync_slots_once():
+    global SLOTS_CACHE
+    if not CHANNEL_ID:
+        return
+    try:
+        chat = await bot.get_chat(CHANNEL_ID)
+        if chat.pinned_message:
+            SLOTS_CACHE = parse_slots_from_message(chat.pinned_message)
+            logging.info("Синхронизировано дней: %s", len(SLOTS_CACHE))
+    except Exception as e:
+        logging.error("Ошибка чтения закрепа ТГК: %s", e)
+
+
+async def slots_sync_loop():
+    while True:
+        await sync_slots_once()
+        await asyncio.sleep(120)  # проверка каждые 2 минуты
+
+
+async def handle_get_slots(request: web.Request):
+    return web.json_response(
+        {"slots": SLOTS_CACHE},
+        headers={"Access-Control-Allow-Origin": "*"},
+    )
+
+
+async def start_web_server():
+    app = web.Application()
+    app.router.add_get("/api/slots", handle_get_slots)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.getenv("PORT", "8080"))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    logging.info("API слотов запущен на порту %s", port)
 if __name__ == "__main__":
     asyncio.run(main())
