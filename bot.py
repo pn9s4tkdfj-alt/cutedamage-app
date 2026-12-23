@@ -213,7 +213,64 @@ async def handle_payment_confirmed(callback: types.CallbackQuery):
 def parse_slots_from_message(msg: types.Message) -> list[dict]:
     text = msg.text or msg.caption or ""
     entities = msg.entities or msg.caption_entities or []
+import re
+from aiogram.types import Message
 
+DATE_LINE_RE = re.compile(r"^\s*(\d{2}\.\d{2})\s*[-–—]\s*(.+?)\s*$")
+TIME_RE = re.compile(r"\b(\d{2}:\d{2})\b")
+
+
+def _is_strikethrough(offset: int, length: int, entities) -> bool:
+    if not entities:
+        return False
+    end = offset + length
+    for ent in entities:
+        if ent.type == "strikethrough":
+            ent_start = ent.offset
+            ent_end = ent.offset + ent.length
+            if max(offset, ent_start) < min(end, ent_end):
+                return True
+    return False
+
+
+
+def parse_slots_from_message(message: Message)
+    text = message.text or message.caption or ""
+    entities = message.entities or message.caption_entities or []
+    if not text.strip():
+        return []
+
+    slots_by_date: list[dict] = []
+    cursor = 0
+
+    for line in text.splitlines():
+        line_start = text.find(line, cursor)
+        if line_start == -1:
+            line_start = cursor
+        cursor = line_start + len(line)
+
+        match = DATE_LINE_RE.match(line)
+        if not match:
+            continue
+
+        date_str, times_part = match.group(1), match.group(2)
+        times_rel_start = line.find(times_part, match.start(2))
+        free_times: list[str] = []
+
+        for t_match in TIME_RE.finditer(times_part):
+            t_str = t_match.group(1)
+            abs_offset = line_start + times_rel_start + t_match.start(1)
+            if not _is_strikethrough(abs_offset, len(t_str), entities):
+                free_times.append(t_str)
+
+        if free_times:
+            slots_by_date.append({
+                "date": date_str,
+                "label": date_str,
+                "times": free_times,
+            })
+
+    return slots_by_date
     striked_ranges = [
         (e.offset, e.offset + e.length)
         for e in entities
