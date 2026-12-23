@@ -210,17 +210,6 @@ async def handle_payment_confirmed(callback: types.CallbackQuery):
     await callback.answer("Адрес отправлен клиенту!")
 
 
-async def main():
-    async def main():
-    await start_web_server()
-    asyncio.create_task(slots_sync_loop())
-    await dp.start_polling(bot)
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
-    await dp.start_polling(bot)
-
 def parse_slots_from_message(msg: types.Message) -> list[dict]:
     text = msg.text or msg.caption or ""
     entities = msg.entities or msg.caption_entities or []
@@ -296,5 +285,13 @@ async def start_web_server():
     site = web.TCPSite(runner, "0.0.0.0", port)
     await site.start()
     logging.info("API слотов запущен на порту %s", port)
+
+
+async def main():
+    await start_web_server()
+    asyncio.create_task(slots_sync_loop())
+    await dp.start_polling(bot)
+
+
 if __name__ == "__main__":
     asyncio.run(main())
