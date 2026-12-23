@@ -31,7 +31,7 @@
 </head>
 <body>
   <div class="card">
-    <h1>Лиза Бейбикошка</h1>
+    <h1> Бейбикошка</h1>
     <p class="sub">Барнаул • Базовые украшения входят в стоимость • Предоплата 500 ₽ после одобрения</p>
   </div>
 
@@ -43,8 +43,13 @@
   <div class="card">
     <h2>2. Дата, время и комментарий</h2>
     <div class="row" style="margin-bottom: 10px;">
-      <input type="date" id="date" />
-      <input type="time" id="time" value="14:00" />
+            <select id="date">
+        <option value="">Загрузка дат...</option>
+      </select>
+      <select id="time">
+        <div id="slotsStatus" style="font-size:12px;opacity:.75;margin-bottom:8px;"></div>
+        <option value="">Сначала выбери дату</option>
+      </select>
     </div>
     <input type="text" id="name" placeholder="Твоё имя" style="margin-bottom: 10px;" />
     <textarea id="comment" rows="2" placeholder="Анатомия, вопросы или пожелания..."></textarea>
@@ -58,7 +63,54 @@
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) tg.expand();
+const SLOTS_API_URL = "https://<cutedamage-app-production.up.railway.app>/api/slots";
+  let syncedSlots = [];
 
+  function renderTimeOptions(selectedDate) {
+    const timeEl = document.getElementById("time");
+    const dayObj = syncedSlots.find((item) => item.date === selectedDate);
+    const times = dayObj?.times || [];
+
+    if (!times.length) {
+      timeEl.innerHTML = `<option value="">Нет свободного времени</option>`;
+      return;
+    }
+
+    timeEl.innerHTML = times
+      .map((t) => `<option value="${t}">${t}</option>`)
+      .join("");
+  }
+
+  async function loadSyncedSlots() {
+    const dateEl = document.getElementById("date");
+    const statusEl = document.getElementById("slotsStatus");
+
+    try {
+      const res = await fetch(SLOTS_API_URL, { cache: "no-store" });
+      const data = await res.json();
+      syncedSlots = Array.isArray(data.slots) ? data.slots : [];
+    } catch (err) {
+      syncedSlots = [];
+    }
+
+    if (!syncedSlots.length) {
+      dateEl.innerHTML =tion loadSyncedSlots() {
+    const dateEl = docu
+      document.getElementById("time").innerHTML =roduction.up.railway.app>/api/s
+      if (statusEl) statusEl.textContent = "Не удалось загрузить расписание из закрепа.";
+      return;
+    }
+
+    dateEl.innerHTML = syncedSlots
+      .map((item, idx) => `<option value="${item.date}" ${idx === 0 ? "selected" : ""}>${item.label || item.date}</option>`)
+      .join("");
+
+    dateEl.addEventListener("change", () => renderTimeOptions(dateEl.value));
+    renderTimeOptions(dateEl.value);
+    if (statusEl) statusEl.textContent = "";
+  }
+
+  loadSyncedSlots();
     const SERVICES = [
       { title: "Мочка", price: 1800 },
       { title: "Две мочки", price: 2300 },
