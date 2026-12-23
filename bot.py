@@ -234,7 +234,7 @@ def _is_strikethrough(offset: int, length: int, entities) -> bool:
 
 
 
-def parse_slots_from_message(message: Message)
+def parse_slots_from_message(message: Message) -> list[dict]:
     text = message.text or message.caption or ""
     entities = message.entities or message.caption_entities or []
     if not text.strip():
