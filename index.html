@@ -2,274 +2,153 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Лиза Бейбикошка — Запись</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Запись — Лиза Бейбикошка</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #fff3f8;
-      --surface: #ffffff;
-      --soft: #ffe1ee;
-      --accent: #e56b9c;
-      --accent-dark: #c44b7c;
+      --bg: #fff5f9;
+      --card: #ffffff;
       --text: #3a1f2d;
       --muted: #8c6377;
+      --accent: #e56b9c;
+      --accent-soft: #ffe3ef;
       --border: #f5cfe0;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      padding: 20px 16px 116px;
-      background: linear-gradient(180deg, #fff3f8 0%, #fffaf7 100%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .header {
-      text-align: center;
-      padding: 8px 8px 18px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 5px 13px;
-      border-radius: 999px;
-      background: var(--soft);
-      color: var(--accent-dark);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      margin-bottom: 8px;
-    }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-    .sub {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-    .section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(229, 107, 156, 0.08);
-    }
-    .section-title {
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--accent-dark);
-      margin: 0 0 12px;
-    }
-
-    /* Кнопка с кошачьими ушками */
-    .cat-ears {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 0;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-    .cat-ears::before,
-    .cat-ears::after {
-      content: "";
-      position: absolute;
-      top: -8px;
-      width: 0;
-      height: 0;
-      border-left: 8px solid transparent;
-      border-right: 8px solid transparent;
-      border-bottom: 11px solid var(--accent);
-      pointer-events: none;
-      transition: border-bottom-color 0.15s ease;
-    }
-    .cat-ears::before { left: 14px; transform: rotate(-14deg); }
-    .cat-ears::after  { right: 14px; transform: rotate(14deg); }
-    .cat-ears:active {
-      transform: translateY(1px) scale(0.99);
-      background: var(--accent-dark);
-    }
-    .cat-ears:active::before,
-    .cat-ears:active::after {
-      border-bottom-color: var(--accent-dark);
-    }
-
-    .services-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .service-chip {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 11px 14px;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      background: #fffdfd;
-      font-size: 14px;
-      color: var(--text);
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .service-chip strong {
-      color: var(--accent-dark);
-      font-weight: 700;
-    }
-    .service-chip.active {
-      background: var(--soft);
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent) inset;
-    }
-
-    .scroll-row {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding: 12px 2px 6px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
-    }
-    .scroll-row::-webkit-scrollbar { display: none; }
-    .date-pill {
-      position: relative;
-      flex: 0 0 auto;
-      min-width: 68px;
-      padding: 10px 8px;
-      border-radius: 15px;
-      border: 1px solid var(--border);
-      background: #fffdfd;
-      text-align: center;
-      cursor: pointer;
-      font-size: 13px;
-      color: var(--text);
-    }
-    .date-pill span {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 2px;
-      text-transform: uppercase;
-    }
-    .date-pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .date-pill.active span { color: #ffeaf2; }
-    .date-pill.active::before,
-    .date-pill.active::after {
-      content: "";
-      position: absolute;
-      top: -7px;
-      width: 0;
-      height: 0;
-      border-left: 6px solid transparent;
-      border-right: 6px solid transparent;
-      border-bottom: 9px solid var(--accent);
-    }
-    .date-pill.active::before { left: 10px; transform: rotate(-12deg); }
-    .date-pill.active::after  { right: 10px; transform: rotate(12deg); }
-
-    .time-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-      padding-top: 6px;
-    }
-    .time-pill {
-      position: relative;
-      padding: 10px 6px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: #fffdfd;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .time-pill.active {
-      background: var(--soft);
-      border-color: var(--accent);
-      color: var(--accent-dark);
-      font-weight: 700;
-    }
-    .time-pill.active::before,
-    .time-pill.active::after {
-      content: "";
-      position: absolute;
-      top: -6px;
-      width: 0;
-      height: 0;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-bottom: 8px solid var(--accent);
-    }
-    .time-pill.active::before { left: 12px; transform: rotate(-12deg); }
-    .time-pill.active::after  { right: 12px; transform: rotate(12deg); }
-
-    input, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      font-size: 14px;
-      color: var(--text);
-      background: #fffdfd;
-      font-family: inherit;
-      outline: none;
-    }
-    input:focus, textarea:focus { border-color: var(--accent); }
-
-    .footer {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 18px 16px 22px;
-      background: rgba(255, 245, 250, 0.94);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .total-box { flex: 0 0 auto; }
-    .total-label { font-size: 11px; color: var(--muted); }
-    .total-val { font-size: 20px; font-weight: 800; color: var(--text); }
-    .submit-btn {
-      flex: 1;
-      padding: 14px 18px;
-      border-radius: 18px;
-      font-size: 15px;
-    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
+    h1 { margin: 0 0 4px; font-size: 21px; }
+    p.sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    h2 { margin: 0 0 10px; font-size: 15px; }
+    .service { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 7px; cursor: pointer; font-size: 14px; }
+    .service.active { background: var(--accent-soft); border-color: var(--accent); }
+    .row { display: flex; gap: 10px; }
+    select, input, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; color: var(--text); background: #fffdfd; }
+    .total { display: flex; justify-content: space-between; font-weight: 700; font-size: 17px; margin: 4px 0 12px; }
+    button { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="badge">Барнаул • Титан • 16+</div>
-    <h1>Лиза Бейбикошка</h1>
-    <p class="sub">Базовое украшение входит в стоимость.<br>Предоплата 500 ₽ после одобрения заявки.</p>
+  <div class="card">
+    <h1>Бейбикошка</h1>
+    <p class="sub">Барнаул • Базовые украшения входят в стоимость • Предоплата 500 ₽ после одобрения</p>
   </div>
 
-  <div class="section">
-    <div class="section-title">1. Прокол или даунсайз</div>
-    <div class="services-list" id="services"></div>
+  <div class="card">
+    <h2>1. Выбери прокол или даунсайз</h2>
+    <div id="services"></div>
   </div>
 
-  <div class="section">
-    <div class="section-title">2. Дата и время</div>
-    <div class="scroll-row" id="dates"></div>
+  <div class="card">
+    <h2>2. Дата, время и комментарий</h2>
+    <div class="row" style="margin-bottom: 10px;">
+      <select id="date"></select>
+      <select id="time"></select>
+    </div>
+    <input type="text" id="name" placeholder="Твоё имя" style="margin-bottom: 10px;" />
+    <textarea id="comment" rows="2" placeholder="Анатомия, вопросы или пожелания..."></textarea>
+  </div>
+
+  <div class="card">
+    <div class="total"><span>Итого:</span><span id="total">0 ₽</span></div>
+    <button id="submitBtn" type="button">Отправить заявку</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) tg.expand();
+
+    const TIMES = ["12:00", "13:30", "15:00", "16:30", "18:00", "19:30"];
+    const dateEl = document.getElementById("date");
+    const timeEl = document.getElementById("time");
+
+    function initDates() {
+      const days = [];
+      for (let i = 0; i < 14; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() + i);
+        const iso = d.toISOString().slice(0, 10);
+        const label = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}`;
+        days.push({ iso, label });
+      }
+      dateEl.innerHTML = days
+        .map((d, i) => `<option value="${d.iso}" ${i === 0 ? "selected" : ""}>${d.label}</option>`)
+        .join("");
+      timeEl.innerHTML = TIMES.map(t => `<option value="${t}">${t}</option>`).join("");
+    }
+    initDates();
+
+    const SERVICES = [
+      { title: "Мочка", price: 1800 },
+      { title: "Две мочки", price: 2300 },
+      { title: "Хеликс", price: 2000 },
+      { title: "Флэт", price: 2000 },
+      { title: "Трагус", price: 2000 },
+      { title: "Конч", price: 2300 },
+      { title: "Рук", price: 2600 },
+      { title: "Индастриал", price: 2900 },
+      { title: "Бровь", price: 2600 },
+      { title: "Бридж", price: 2700 },
+      { title: "Антибровь", price: 3500 },
+      { title: "Нострил", price: 2400 },
+      { title: "Септум", price: 2500 },
+      { title: "Лабрет", price: 2400 },
+      { title: "Змеиный укус", price: 3400 },
+      { title: "Укус ангела", price: 3400 },
+      { title: "Георгины", price: 3400 },
+      { title: "Язык", price: 2700 },
+      { title: "Соски", price: 4000 },
+      { title: "Пупок", price: 2400 },
+      { title: "Даунсайз", price: 500 }
+    ];
+
+    const selected = new Set();
+    const listEl = document.getElementById("services");
+    const totalEl = document.getElementById("total");
+
+    function render() {
+      listEl.innerHTML = "";
+      let sum = 0;
+      SERVICES.forEach((s, i) => {
+        const active = selected.has(i);
+        if (active) sum += s.price;
+        const div = document.createElement("div");
+        div.className = "service" + (active ? " active" : "");
+        div.innerHTML = `<span>${s.title}</span><strong>${s.price} ₽</strong>`;
+        div.onclick = () => {
+          active ? selected.delete(i) : selected.add(i);
+          render();
+        };
+        listEl.appendChild(div);
+      });
+      totalEl.textContent = `${sum} ₽`;
+    }
+    render();
+
+    document.getElementById("submitBtn").onclick = () => {
+      const services = [...selected].map(i => SERVICES[i].title);
+      const total = [...selected].reduce((acc, i) => acc + SERVICES[i].price, 0);
+      const date = dateEl.value;
+      const time = timeEl.value;
+      if (!services.length || !date || !time) {
+        alert("Выбери хотя бы одну позицию, дату и время.");
+        return;
+      }
+      const payload = {
+        services,
+        date,
+        time,
+        total,
+        name: document.getElementById("name").value.trim(),
+        comment: document.getElementById("comment").value.trim()
+      };
+      if (tg) {
+        tg.sendData(JSON.stringify(payload));
+      } else {
+        alert("Открой форму внутри Telegram Mini App.");
+      }
+    };
+  </script>
+</body>
+</html>
