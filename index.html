@@ -24,14 +24,14 @@
     .service { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 7px; cursor: pointer; font-size: 14px; }
     .service.active { background: var(--accent-soft); border-color: var(--accent); }
     .row { display: flex; gap: 10px; }
-    input, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; color: var(--text); background: #fffdfd; }
+    select, input, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; color: var(--text); background: #fffdfd; }
     .total { display: flex; justify-content: space-between; font-weight: 700; font-size: 17px; margin: 4px 0 12px; }
     button { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1> Бейбикошка</h1>
+    <h1>Бейбикошка</h1>
     <p class="sub">Барнаул • Базовые украшения входят в стоимость • Предоплата 500 ₽ после одобрения</p>
   </div>
 
@@ -43,13 +43,8 @@
   <div class="card">
     <h2>2. Дата, время и комментарий</h2>
     <div class="row" style="margin-bottom: 10px;">
-            <select id="date">
-        <option value="">Загрузка дат...</option>
-      </select>
-      <select id="time">
-        <div id="slotsStatus" style="font-size:12px;opacity:.75;margin-bottom:8px;"></div>
-        <option value="">Сначала выбери дату</option>
-      </select>
+      <select id="date"></select>
+      <select id="time"></select>
     </div>
     <input type="text" id="name" placeholder="Твоё имя" style="margin-bottom: 10px;" />
     <textarea id="comment" rows="2" placeholder="Анатомия, вопросы или пожелания..."></textarea>
@@ -63,54 +58,27 @@
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) tg.expand();
-const SLOTS_API_URL = "https://<cutedamage-app-production.up.railway.app>/api/slots";
-  let syncedSlots = [];
 
-  function renderTimeOptions(selectedDate) {
-    const timeEl = document.getElementById("time");
-    const dayObj = syncedSlots.find((item) => item.date === selectedDate);
-    const times = dayObj?.times || [];
-
-    if (!times.length) {
-      timeEl.innerHTML = `<option value="">Нет свободного времени</option>`;
-      return;
-    }
-
-    timeEl.innerHTML = times
-      .map((t) => `<option value="${t}">${t}</option>`)
-      .join("");
-  }
-
-  async function loadSyncedSlots() {
+    const TIMES = ["12:00", "13:30", "15:00", "16:30", "18:00", "19:30"];
     const dateEl = document.getElementById("date");
-    const statusEl = document.getElementById("slotsStatus");
+    const timeEl = document.getElementById("time");
 
-    try {
-      const res = await fetch(SLOTS_API_URL, { cache: "no-store" });
-      const data = await res.json();
-      syncedSlots = Array.isArray(data.slots) ? data.slots : [];
-    } catch (err) {
-      syncedSlots = [];
+    function initDates() {
+      const days = [];
+      for (let i = 0; i < 14; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() + i);
+        const iso = d.toISOString().slice(0, 10);
+        const label = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}`;
+        days.push({ iso, label });
+      }
+      dateEl.innerHTML = days
+        .map((d, i) => `<option value="${d.iso}" ${i === 0 ? "selected" : ""}>${d.label}</option>`)
+        .join("");
+      timeEl.innerHTML = TIMES.map(t => `<option value="${t}">${t}</option>`).join("");
     }
+    initDates();
 
-    if (!syncedSlots.length) {
-      dateEl.innerHTML =tion loadSyncedSlots() {
-    const dateEl = docu
-      document.getElementById("time").innerHTML =roduction.up.railway.app>/api/s
-      if (statusEl) statusEl.textContent = "Не удалось загрузить расписание из закрепа.";
-      return;
-    }
-
-    dateEl.innerHTML = syncedSlots
-      .map((item, idx) => `<option value="${item.date}" ${idx === 0 ? "selected" : ""}>${item.label || item.date}</option>`)
-      .join("");
-
-    dateEl.addEventListener("change", () => renderTimeOptions(dateEl.value));
-    renderTimeOptions(dateEl.value);
-    if (statusEl) statusEl.textContent = "";
-  }
-
-  loadSyncedSlots();
     const SERVICES = [
       { title: "Мочка", price: 1800 },
       { title: "Две мочки", price: 2300 },
@@ -161,8 +129,8 @@ const SLOTS_API_URL = "https://<cutedamage-app-production.up.railway.app>/api/sl
     document.getElementById("submitBtn").onclick = () => {
       const services = [...selected].map(i => SERVICES[i].title);
       const total = [...selected].reduce((acc, i) => acc + SERVICES[i].price, 0);
-      const date = document.getElementById("date").value;
-      const time = document.getElementById("time").value;
+      const date = dateEl.value;
+      const time = timeEl.value;
       if (!services.length || !date || !time) {
         alert("Выбери хотя бы одну позицию, дату и время.");
         return;
