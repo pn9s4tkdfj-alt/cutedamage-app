@@ -24,10 +24,7 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .header {
-      text-align: center;
-      padding: 8px 8px 18px;
-    }
+    .header { text-align: center; padding: 8px 8px 18px; }
     .badge {
       display: inline-block;
       padding: 5px 13px;
@@ -36,21 +33,10 @@
       color: var(--accent-dark);
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.4px;
       margin-bottom: 8px;
     }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-    .sub {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
+    h1 { margin: 0 0 6px; font-size: 24px; font-weight: 800; }
+    .sub { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
     .section {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -67,46 +53,7 @@
       color: var(--accent-dark);
       margin: 0 0 12px;
     }
-    .cat-ears {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 0;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-    .cat-ears::before,
-    .cat-ears::after {
-      content: "";
-      position: absolute;
-      top: -8px;
-      width: 0;
-      height: 0;
-      border-left: 8px solid transparent;
-      border-right: 8px solid transparent;
-      border-bottom: 11px solid var(--accent);
-      pointer-events: none;
-      transition: border-bottom-color 0.15s ease;
-    }
-    .cat-ears::before { left: 14px; transform: rotate(-14deg); }
-    .cat-ears::after  { right: 14px; transform: rotate(14deg); }
-    .cat-ears:active {
-      transform: translateY(1px) scale(0.99);
-      background: var(--accent-dark);
-    }
-    .cat-ears:active::before,
-    .cat-ears:active::after {
-      border-bottom-color: var(--accent-dark);
-    }
-    .services-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .services-list { display: flex; flex-direction: column; gap: 8px; }
     .service-chip {
       width: 100%;
       display: flex;
@@ -119,12 +66,8 @@
       font-size: 14px;
       color: var(--text);
       cursor: pointer;
-      transition: all 0.14s ease;
     }
-    .service-chip strong {
-      color: var(--accent-dark);
-      font-weight: 700;
-    }
+    .service-chip strong { color: var(--accent-dark); font-weight: 700; }
     .service-chip.active {
       background: var(--soft);
       border-color: var(--accent);
@@ -132,15 +75,14 @@
     }
     .scroll-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       overflow-x: auto;
-      padding: 12px 2px 6px;
+      padding-bottom: 6px;
       margin-bottom: 12px;
       scrollbar-width: none;
     }
     .scroll-row::-webkit-scrollbar { display: none; }
     .date-pill {
-      position: relative;
       flex: 0 0 auto;
       min-width: 68px;
       padding: 10px 8px;
@@ -152,40 +94,14 @@
       font-size: 13px;
       color: var(--text);
     }
-    .date-pill span {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 2px;
-      text-transform: uppercase;
-    }
     .date-pill.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
+      font-weight: 700;
     }
-    .date-pill.active span { color: #ffeaf2; }
-    .date-pill.active::before,
-    .date-pill.active::after {
-      content: "";
-      position: absolute;
-      top: -7px;
-      width: 0;
-      height: 0;
-      border-left: 6px solid transparent;
-      border-right: 6px solid transparent;
-      border-bottom: 9px solid var(--accent);
-    }
-    .date-pill.active::before { left: 10px; transform: rotate(-12deg); }
-    .date-pill.active::after  { right: 10px; transform: rotate(12deg); }
-    .time-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-      padding-top: 6px;
-    }
+    .time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
     .time-pill {
-      position: relative;
       padding: 10px 6px;
       border-radius: 13px;
       border: 1px solid var(--border);
@@ -202,19 +118,6 @@
       color: var(--accent-dark);
       font-weight: 700;
     }
-    .time-pill.active::before,
-    .time-pill.active::after {
-      content: "";
-      position: absolute;
-      top: -6px;
-      width: 0;
-      height: 0;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-bottom: 8px solid var(--accent);
-    }
-    .time-pill.active::before { left: 12px; transform: rotate(-12deg); }
-    .time-pill.active::after  { right: 12px; transform: rotate(12deg); }
     input, textarea {
       width: 100%;
       padding: 12px 14px;
@@ -226,29 +129,46 @@
       font-family: inherit;
       outline: none;
     }
-    input:focus, textarea:focus { border-color: var(--accent); }
     .footer {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       padding: 18px 16px 22px;
-      background: rgba(255, 245, 250, 0.94);
+      background: rgba(255, 245, 250, 0.95);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
       gap: 14px;
     }
-    .total-box { flex: 0 0 auto; }
     .total-label { font-size: 11px; color: var(--muted); }
-    .total-val { font-size: 20px; font-weight: 800; color: var(--text); }
-    .submit-btn {
+    .total-val { font-size: 20px; font-weight: 800; }
+    .cat-ears {
+      position: relative;
       flex: 1;
       padding: 14px 18px;
+      border: 0;
       border-radius: 18px;
+      background: var(--accent);
+      color: #fff;
       font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
     }
+    .cat-ears::before,
+    .cat-ears::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 11px solid var(--accent);
+    }
+    .cat-ears::before { left: 16px; transform: rotate(-14deg); }
+    .cat-ears::after  { right: 16px; transform: rotate(14deg); }
   </style>
 </head>
 <body>
@@ -260,13 +180,45 @@
 
   <div class="section">
     <div class="section-title">1. Прокол или даунсайз</div>
-    <div class="services-list" id="services"></div>
+    <div class="services-list" id="services">
+      <button type="button" class="service-chip" data-price="1800"><span>Мочка</span><strong>1800 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2300"><span>Две мочки</span><strong>2300 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2000"><span>Хеликс</span><strong>2000 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2000"><span>Флэт</span><strong>2000 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2000"><span>Трагус</span><strong>2000 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2300"><span>Конч</span><strong>2300 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2600"><span>Рук</span><strong>2600 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2900"><span>Индастриал</span><strong>2900 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2600"><span>Бровь</span><strong>2600 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2700"><span>Бридж</span><strong>2700 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="3500"><span>Антибровь</span><strong>3500 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2400"><span>Нострил</span><strong>2400 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2500"><span>Септум</span><strong>2500 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2400"><span>Лабрет</span><strong>2400 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="3400"><span>Змеиный укус</span><strong>3400 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="3400"><span>Укус ангела</span><strong>3400 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="3400"><span>Георгины</span><strong>3400 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2700"><span>Язык</span><strong>2700 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="4000"><span>Соски</span><strong>4000 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="2400"><span>Пупок</span><strong>2400 ₽</strong></button>
+      <button type="button" class="service-chip" data-price="500"><span>Даунсайз</span><strong>500 ₽</strong></button>
+    </div>
   </div>
 
   <div class="section">
     <div class="section-title">2. Дата и время</div>
     <div class="scroll-row" id="dates"></div>
-    <div class="time-grid" id="times"></div>
+    <div class="time-grid" id="times">
+      <button type="button" class="time-pill active">12:00</button>
+      <button type="button" class="time-pill">12:30</button>
+      <button type="button" class="time-pill">13:00</button>
+      <button type="button" class="time-pill">13:30</button>
+      <button type="button" class="time-pill">14:00</button>
+      <button type="button" class="time-pill">14:30</button>
+      <button type="button" class="time-pill">15:00</button>
+      <button type="button" class="time-pill">15:30</button>
+      <button type="button" class="time-pill">16:00</button>
+    </div>
   </div>
 
   <div class="section">
@@ -276,21 +228,86 @@
   </div>
 
   <div class="footer">
-    <div class="total-box">
+    <div>
       <div class="total-label">Итого</div>
       <div class="total-val" id="total">0 ₽</div>
     </div>
-    <button class="cat-ears submit-btn" id="submitBtn" type="button">Записаться</button>
+    <button class="cat-ears" id="submitBtn" type="button">Записаться</button>
   </div>
 
   <script>
-    const tg = window.Telegram?.WebApp;
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) tg.expand();
 
-    const SERVICES = [
-      { title: "Мочка", price: 1800 },
-      { title: "Две мочки", price: 2300 },
-      { title: "Хеликс", price: 2000 },
-      { title: "Флэт", price: 2000 },
-      { title: "Трагус", price: 2000 },
-      { title:
+    const datesBox = document.getElementById("dates");
+    let selectedDate = "";
+    for (let i = 0; i < 14; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      const iso = d.toISOString().slice(0, 10);
+      const label = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}`;
+      if (!selectedDate) selectedDate = iso;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "date-pill" + (i === 0 ? " active" : "");
+      btn.textContent = label;
+      btn.onclick = () => {
+        selectedDate = iso;
+        datesBox.querySelectorAll(".date-pill").forEach(el => el.classList.remove("active"));
+        btn.classList.add("active");
+      };
+      datesBox.appendChild(btn);
+    }
+
+    let selectedTime = "12:00";
+    document.querySelectorAll(".time-pill").forEach(btn => {
+      btn.onclick = () => {
+        selectedTime = btn.textContent;
+        document.querySelectorAll(".time-pill").forEach(el => el.classList.remove("active"));
+        btn.classList.add("active");
+      };
+    });
+
+    const totalEl = document.getElementById("total");
+    function recalc() {
+      let sum = 0;
+      document.querySelectorAll(".service-chip.active").forEach(el => {
+        sum += Number(el.dataset.price || 0);
+      });
+      totalEl.textContent = `${sum} ₽`;
+      return sum;
+    }
+
+    document.querySelectorAll(".service-chip").forEach(btn => {
+      btn.onclick = () => {
+        btn.classList.toggle("active");
+        recalc();
+      };
+    });
+
+    document.getElementById("submitBtn").onclick = () => {
+      const services = [...document.querySelectorAll(".service-chip.active")].map(
+        el => el.querySelector("span").textContent
+      );
+      const total = recalc();
+      if (!services.length) {
+        alert("Выбери хотя бы одну позицию.");
+        return;
+      }
+      const payload = {
+        services,
+        date: selectedDate,
+        time: selectedTime,
+        total,
+        name: document.getElementById("name").value.trim(),
+        comment: document.getElementById("comment").value.trim()
+      };
+      if (tg) {
+        tg.sendData(JSON.stringify(payload));
+      } else {
+        alert(`Заявка: ${services.join(", ")}\n${selectedDate} в ${selectedTime}\nИтого: ${total} ₽`);
+      }
+    };
+  </script>
+</body>
+</html>
