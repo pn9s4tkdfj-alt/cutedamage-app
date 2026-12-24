@@ -209,7 +209,22 @@ async def handle_payment_confirmed(callback: types.CallbackQuery):
     )
     await callback.answer("Адрес отправлен клиенту!")
 
+async def sync_slots_once() -> None:
+    global SLOTS_CACHE
+    if not CHANNEL_ID_RAW:
+        logging.warning("CHANNEL_ID не задан")
+        return
 
+    channel_id = parse_channel_id(CHANNEL_ID_RAW)
+    try:
+        chat = await bot.get_chat(channel_id)
+        pinned = getattr(chat, "pinned_message", None)
+        logging.info("CHANNEL_RAW=%r pinned_is_none=%s", CHANNEL_ID_RAW, pinned is None)
+        slots = parse_slots_from_message(pinned)
+        SLOTS_CACHE = slots
+        logging.info("Синхронизировано дней: %s", len(SLOTS_CACHE))
+    except Exception as e:
+        logging.error("Ошибка чтения закрепа ТГК: %s", e)
 def parse_slots_from_message(msg: types.Message) -> list[dict]:
     text = msg.text or msg.caption or ""
     entities = msg.entities or msg.caption_entities or []
