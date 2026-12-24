@@ -67,8 +67,6 @@
       color: var(--accent-dark);
       margin: 0 0 12px;
     }
-
-    /* Кнопка с кошачьими ушками */
     .cat-ears {
       position: relative;
       display: inline-flex;
@@ -104,7 +102,6 @@
     .cat-ears:active::after {
       border-bottom-color: var(--accent-dark);
     }
-
     .services-list {
       display: flex;
       flex-direction: column;
@@ -133,7 +130,6 @@
       border-color: var(--accent);
       box-shadow: 0 0 0 1px var(--accent) inset;
     }
-
     .scroll-row {
       display: flex;
       gap: 10px;
@@ -182,7 +178,6 @@
     }
     .date-pill.active::before { left: 10px; transform: rotate(-12deg); }
     .date-pill.active::after  { right: 10px; transform: rotate(12deg); }
-
     .time-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -220,7 +215,6 @@
     }
     .time-pill.active::before { left: 12px; transform: rotate(-12deg); }
     .time-pill.active::after  { right: 12px; transform: rotate(12deg); }
-
     input, textarea {
       width: 100%;
       padding: 12px 14px;
@@ -233,7 +227,6 @@
       outline: none;
     }
     input:focus, textarea:focus { border-color: var(--accent); }
-
     .footer {
       position: fixed;
       left: 0;
@@ -260,7 +253,7 @@
 </head>
 <body>
   <div class="header">
-    <div class="badge">Барнаул • Титан • 16+</div>
+    <div class="badge">Барнаул • 16+</div>
     <h1>Лиза Бейбикошка</h1>
     <p class="sub">Базовое украшение входит в стоимость.<br>Предоплата 500 ₽ после одобрения заявки.</p>
   </div>
@@ -273,3 +266,140 @@
   <div class="section">
     <div class="section-title">2. Дата и время</div>
     <div class="scroll-row" id="dates"></div>
+    <div class="time-grid" id="times"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">3. О тебе</div>
+    <input type="text" id="name" placeholder="Твоё имя" style="margin-bottom: 10px;" />
+    <textarea id="comment" rows="2" placeholder="Анатомия, вопросы или пожелания..."></textarea>
+  </div>
+
+  <div class="footer">
+    <div class="total-box">
+      <div class="total-label">Итого</div>
+      <div class="total-val" id="total">0 ₽</div>
+    </div>
+    <button class="cat-ears submit-btn" id="submitBtn" type="button">Записаться</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) tg.expand();
+
+    const SERVICES = [
+      { title: "Мочка", price: 1800 },
+      { title: "Две мочки", price: 2300 },
+      { title: "Хеликс", price: 2000 },
+      { title: "Флэт", price: 2000 },
+      { title: "Трагус", price: 2000 },
+      { title: "Конч", price: 2300 },
+      { title: "Рук", price: 2600 },
+      { title: "Индастриал", price: 2900 },
+      { title: "Бровь", price: 2600 },
+      { title: "Бридж", price: 2700 },
+      { title: "Антибровь", price: 3500 },
+      { title: "Нострил", price: 2400 },
+      { title: "Септум", price: 2500 },
+      { title: "Лабрет", price: 2400 },
+      { title: "Змеиный укус", price: 3400 },
+      { title: "Укус ангела", price: 3400 },
+      { title: "Георгины", price: 3400 },
+      { title: "Язык", price: 2700 },
+      { title: "Соски", price: 4000 },
+      { title: "Пупок", price: 2400 },
+      { title: "Даунсайз", price: 500 }
+    ];
+
+    const TIMES = ["12:00", "13:30", "15:00", "16:30", "18:00", "19:30"];
+    const WEEKDAYS = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+
+    const selectedServices = new Set();
+    let selectedDate = "";
+    let selectedTime = TIMES[0];
+
+    function renderServices() {
+      const box = document.getElementById("services");
+      box.innerHTML = "";
+      let sum = 0;
+      SERVICES.forEach((s, i) => {
+        const active = selectedServices.has(i);
+        if (active) sum += s.price;
+        const el = document.createElement("div");
+        el.className = "service-chip" + (active ? " active" : "");
+        el.innerHTML = `<span>${s.title}</span><strong>${s.price} ₽</strong>`;
+        el.onclick = () => {
+          active ? selectedServices.delete(i) : selectedServices.add(i);
+          renderServices();
+        };
+        box.appendChild(el);
+      });
+      document.getElementById("total").textContent = `${sum} ₽`;
+    }
+
+    function renderDates() {
+      const box = document.getElementById("dates");
+      box.innerHTML = "";
+      for (let i = 0; i < 14; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() + i);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        const iso = `${yyyy}-${mm}-${dd}`;
+        if (!selectedDate) selectedDate = iso;
+
+        const el = document.createElement("div");
+        el.className = "date-pill" + (selectedDate === iso ? " active" : "");
+        el.innerHTML = `<span>${WEEKDAYS[d.getDay()]}</span>${dd}.${mm}`;
+        el.onclick = () => {
+          selectedDate = iso;
+          renderDates();
+        };
+        box.appendChild(el);
+      }
+    }
+
+    function renderTimes() {
+      const box = document.getElementById("times");
+      box.innerHTML = "";
+      TIMES.forEach((t) => {
+        const el = document.createElement("div");
+        el.className = "time-pill" + (selectedTime === t ? " active" : "");
+        el.textContent = t;
+        el.onclick = () => {
+          selectedTime = t;
+          renderTimes();
+        };
+        box.appendChild(el);
+      });
+    }
+
+    renderServices();
+    renderDates();
+    renderTimes();
+
+    document.getElementById("submitBtn").onclick = () => {
+      const services = [...selectedServices].map(i => SERVICES[i].title);
+      const total = [...selectedServices].reduce((acc, i) => acc + SERVICES[i].price, 0);
+      if (!services.length) {
+        alert("Выбери хотя бы одну позицию.");
+        return;
+      }
+      const payload = {
+        services,
+        date: selectedDate,
+        time: selectedTime,
+        total,
+        name: document.getElementById("name").value.trim(),
+        comment: document.getElementById("comment").value.trim()
+      };
+      if (tg) {
+        tg.sendData(JSON.stringify(payload));
+      } else {
+        alert(`Заявка: ${services.join(", ")}\n${selectedDate} в ${selectedTime}\nИтого: ${total} ₽`);
+      }
+    };
+  </script>
+</body>
+</html>
