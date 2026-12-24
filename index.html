@@ -394,7 +394,11 @@
         name: document.getElementById("name").value.trim(),
         comment: document.getElementById("comment").value.trim()
       };
-      if (tg) {
+      if (tg && tg.initData) {
+  tg.sendData(JSON.stringify(payload));
+} else {
+  alert(`Заявка: ${services.join(", ")}\n${selectedDate} в ${selectedTime}\nИтого: ${total} ₽`);
+}
         tg.sendData(JSON.stringify(payload));
       } else {
         alert(`Заявка: ${services.join(", ")}\n${selectedDate} в ${selectedTime}\nИтого: ${total} ₽`);
