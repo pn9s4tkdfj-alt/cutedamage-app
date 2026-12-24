@@ -20,7 +20,7 @@ BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
 WEBAPP_URL = os.getenv("WEBAPP_URL", "")
 PAYMENT_DETAILS = os.getenv("PAYMENT_DETAILS", "Уточните реквизиты у Лизы")
-CHANNEL_ID = os.getenv("CHANNEL_ID", "")  # @cutedamageyou
+CHANNEL_ID = os.getenv("CHANNEL_ID", "")  #@cutedamageyou
 SLOTS_CACHE = []
 if not BOT_TOKEN or not ADMIN_ID or not WEBAPP_URL:
     raise RuntimeError(
