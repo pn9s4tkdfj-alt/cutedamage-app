@@ -1,10 +1,10 @@
-import re
-from datetime import datetime
-from aiohttp import web
 import asyncio
 import json
 import logging
 import os
+from datetime import datetime, timedelta
+
+from aiohttp import web
 from aiogram import Bot, Dispatcher, F, types
 from aiogram.filters import CommandStart
 from aiogram.types import (
@@ -20,8 +20,8 @@ BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
 WEBAPP_URL = os.getenv("WEBAPP_URL", "")
 PAYMENT_DETAILS = os.getenv("PAYMENT_DETAILS", "Уточните реквизиты у Лизы")
-CHANNEL_ID = os.getenv("CHANNEL_ID", "")  #@cutedamageyou
-SLOTS_CACHE = []
+PORT = int(os.getenv("PORT", "8080"))
+
 if not BOT_TOKEN or not ADMIN_ID or not WEBAPP_URL:
     raise RuntimeError(
         "Пожалуйста, задай переменные окружения BOT_TOKEN, ADMIN_ID и WEBAPP_URL!"
@@ -36,16 +36,34 @@ ADDRESS_MESSAGE = (
     "Плотно покушай перед записью и исключи алко/энергетики за день и в день сеанса <//3"
 )
 
+DEFAULT_TIMES = ["12:00", "13:30", "15:00", "16:30", "18:00", "19:30"]
+SLOTS_DAYS = 14
+
 logging.basicConfig(level=logging.INFO)
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
 # Храним пользователей, от которых ждём скриншот чека (в памяти)
-waiting_for_receipt = set()
+waiting_for_receipt: set[int] = set()
 
 
-# Кнопка открытия Mini App (@cutedamage_app)
-def get_main_keyboard():
+def build_slots(days: int = SLOTS_DAYS) -> list[dict]:
+    today = datetime.now().date()
+    result = []
+    for i in range(days):
+        d = today + timedelta(days=i)
+        result.append(
+            {
+                "date": d.isoformat(),
+                "label": d.strftime("%d.%m"),
+                "times": DEFAULT_TIMES,
+            }
+        )
+    return result
+
+
+# === КНОПКИ И ХЭНДЛЕРЫ БОТА ===
+def get_main_keyboard() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
             [
@@ -59,7 +77,6 @@ def get_main_keyboard():
     )
 
 
-# 1. Команда /start
 @dp.message(CommandStart())
 async def cmd_start(message: types.Message):
     await message.answer(
@@ -68,7 +85,6 @@ async def cmd_start(message: types.Message):
     )
 
 
-# 2. Получение заявки из Telegram Mini App
 @dp.message(F.web_app_data)
 async def handle_web_app_data(message: types.Message):
     try:
@@ -87,7 +103,6 @@ async def handle_web_app_data(message: types.Message):
     comment = data.get("comment") or "—"
     name = data.get("name") or user.first_name
 
-    # Подтверждение клиенту
     await message.answer(
         f"Заявка отправлена Лизе! 💗\n\n"
         f"📅 {date} в {time}\n"
@@ -96,7 +111,6 @@ async def handle_web_app_data(message: types.Message):
         f"Ожидай одобрения — как только Лиза подтвердит окошко, я пришлю реквизиты для предоплаты 500 ₽."
     )
 
-    # Кнопки для администратора (Лизы)
     admin_kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [
@@ -112,7 +126,6 @@ async def handle_web_app_data(message: types.Message):
         ]
     )
 
-    # Уведомление администратору
     await bot.send_message(
         ADMIN_ID,
         f"🎀 <b>Новая заявка на пирсинг!</b>\n\n"
@@ -126,7 +139,6 @@ async def handle_web_app_data(message: types.Message):
     )
 
 
-# 3. Администратор нажала «Одобрить» или «Отклонить»
 @dp.callback_query(F.data.startswith(("approve:", "reject:")))
 async def handle_booking_decision(callback: types.CallbackQuery):
     if callback.from_user.id != ADMIN_ID:
@@ -165,7 +177,6 @@ async def handle_booking_decision(callback: types.CallbackQuery):
     await callback.answer()
 
 
-# 4. Клиент присылает скриншот/фото чека
 @dp.message(F.photo | F.document)
 async def handle_receipt(message: types.Message):
     user = message.from_user
@@ -193,7 +204,6 @@ async def handle_receipt(message: types.Message):
     await message.answer("Спасибо! Передала чек Лизе. Как только она проверит, пришлю адрес 💗")
 
 
-# 5. Администратор нажала «Оплата пришла — отправить адрес»
 @dp.callback_query(F.data.startswith("paid:"))
 async def handle_payment_confirmed(callback: types.CallbackQuery):
     if callback.from_user.id != ADMIN_ID:
@@ -209,160 +219,42 @@ async def handle_payment_confirmed(callback: types.CallbackQuery):
     )
     await callback.answer("Адрес отправлен клиенту!")
 
-async def sync_slots_once() -> None:
-    global SLOTS_CACHE
-    if not CHANNEL_ID_RAW:
-        logging.warning("CHANNEL_ID не задан")
-        return
 
-    channel_id = parse_channel_id(CHANNEL_ID_RAW)
-    try:
-        chat = await bot.get_chat(channel_id)
-        pinned = getattr(chat, "pinned_message", None)
-        logging.info("CHANNEL_RAW=%r pinned_is_none=%s", CHANNEL_ID_RAW, pinned is None)
-        slots = parse_slots_from_message(pinned)
-        SLOTS_CACHE = slots
-        logging.info("Синхронизировано дней: %s", len(SLOTS_CACHE))
-    except Exception as e:
-        logging.error("Ошибка чтения закрепа ТГК: %s", e)
-def parse_slots_from_message(msg: types.Message) -> list[dict]:
-    text = msg.text or msg.caption or ""
-    entities = msg.entities or msg.caption_entities or []
-import re
-from aiogram.types import Message
-
-DATE_LINE_RE = re.compile(r"^\s*(\d{2}\.\d{2})\s*[-–—]\s*(.+?)\s*$")
-TIME_RE = re.compile(r"\b(\d{2}:\d{2})\b")
+# === HTTP API ДЛЯ MINI APP ===
+@web.middleware
+async def cors_middleware(request: web.Request, handler):
+    if request.method == "OPTIONS":
+        resp = web.Response(status=204)
+    else:
+        resp = await handler(request)
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    return resp
 
 
-def _is_strikethrough(offset: int, length: int, entities) -> bool:
-    if not entities:
-        return False
-    end = offset + length
-    for ent in entities:
-        if ent.type == "strikethrough":
-            ent_start = ent.offset
-            ent_end = ent.offset + ent.length
-            if max(offset, ent_start) < min(end, ent_end):
-                return True
-    return False
+async def handle_get_slots(request: web.Request) -> web.Response:
+    return web.json_response({"slots": build_slots()})
 
 
-
-def parse_slots_from_message(message: Message) -> list[dict]:
-    text = message.text or message.caption or ""
-    entities = message.entities or message.caption_entities or []
-    if not text.strip():
-        return []
-
-    slots_by_date: list[dict] = []
-    cursor = 0
-
-    for line in text.splitlines():
-        line_start = text.find(line, cursor)
-        if line_start == -1:
-            line_start = cursor
-        cursor = line_start + len(line)
-
-        match = DATE_LINE_RE.match(line)
-        if not match:
-            continue
-
-        date_str, times_part = match.group(1), match.group(2)
-        times_rel_start = line.find(times_part, match.start(2))
-        free_times: list[str] = []
-
-        for t_match in TIME_RE.finditer(times_part):
-            t_str = t_match.group(1)
-            abs_offset = line_start + times_rel_start + t_match.start(1)
-            if not _is_strikethrough(abs_offset, len(t_str), entities):
-                free_times.append(t_str)
-
-        if free_times:
-            slots_by_date.append({
-                "date": date_str,
-                "label": date_str,
-                "times": free_times,
-            })
-
-    return slots_by_date
-    striked_ranges = [
-        (e.offset, e.offset + e.length)
-        for e in entities
-        if e.type == "strikethrough"
-    ]
-
-    def is_striked(char_start: int, char_end: int) -> bool:
-        u_start = len(text[:char_start].encode("utf-16-le")) // 2
-        u_end = len(text[:char_end].encode("utf-16-le")) // 2
-        return any(s <= u_start and u_end <= e for s, e in striked_ranges)
-
-    now = datetime.now()
-    slots = []
-    date_pattern = re.compile(r"(\d{1,2})\.(\d{1,2})\s*[—–-]\s*")
-    time_pattern = re.compile(r"\b(\d{1,2}:\d{2})\b")
-
-    matches = list(date_pattern.finditer(text))
-    for i, m in enumerate(matches):
-        day, month = int(m.group(1)), int(m.group(2))
-        year = now.year + 1 if (month < now.month and now.month >= 11) else now.year
-        date_str = f"{year}-{month:02d}-{day:02d}"
-
-        block_start = m.end()
-        block_end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
-        block_text = text[block_start:block_end]
-
-        free_times = [
-            tm.group(1)
-            for tm in time_pattern.finditer(block_text)
-            if not is_striked(block_start + tm.start(), block_start + tm.end())
-        ]
-        if free_times:
-            slots.append({"date": date_str, "label": f"{day:02d}.{month:02d}", "times": free_times})
-    return slots
-
-
-async def sync_slots_once():
-    global SLOTS_CACHE
-    if not CHANNEL_ID:
-        return
-    try:
-        chat = await bot.get_chat(CHANNEL_ID)
-        if chat.pinned_message:
-            SLOTS_CACHE = parse_slots_from_message(chat.pinned_message)
-            logging.info("Синхронизировано дней: %s", len(SLOTS_CACHE))
-    except Exception as e:
-        logging.error("Ошибка чтения закрепа ТГК: %s", e)
-
-
-async def slots_sync_loop():
-    while True:
-        await sync_slots_once()
-        await asyncio.sleep(120)  # проверка каждые 2 минуты
-
-
-async def handle_get_slots(request: web.Request):
-    return web.json_response(
-        {"slots": SLOTS_CACHE},
-        headers={"Access-Control-Allow-Origin": "*"},
-    )
-
-
-async def start_web_server():
-    app = web.Application()
+async def start_web_server() -> web.AppRunner:
+    app = web.Application(middlewares=[cors_middleware])
     app.router.add_get("/api/slots", handle_get_slots)
     runner = web.AppRunner(app)
     await runner.setup()
-    port = int(os.getenv("PORT", "8080"))
-    site = web.TCPSite(runner, "0.0.0.0", port)
+    site = web.TCPSite(runner, "0.0.0.0", PORT)
     await site.start()
-    logging.info("API слотов запущен на порту %s", port)
+    logging.info("API слотов запущен на порту %s", PORT)
+    return runner
 
 
 async def main():
-    await start_web_server()
-    asyncio.create_task(slots_sync_loop())
-    await dp.start_polling(bot)
+    runner = await start_web_server()
+    try:
+        await dp.start_polling(bot)
+    finally:
+        await runner.cleanup()
+        await bot.session.close()
 
 
 if __name__ == "__main__":
